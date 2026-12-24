@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Kahani Maker - AI Voice</title>
+<title>Multi Voice Kahani Maker</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#0a0012;color:#fff;margin:0;padding:14px}
 .app{max-width:480px;margin:auto}
@@ -20,15 +20,15 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 </head>
 <body>
 <div class="app">
-<h1>🎬 3D Kahani Maker</h1>
-<p class="small">3D Look • AI Khud Bolega • FREE • Unlimited</p>
+<h1>🎭 Multi Voice Kahani</h1>
+<p class="small">Har character ki alag awaaz • Alag photo • FREE • Unlimited</p>
 
 <div class="card">
-<b>1. 3D Style ki Photo daalo</b>
-<p class="small">Gaon, Ladka, Ladki - 3D cartoon wali photo sabse acchi lagegi</p>
+<b>1. Photo is order me daalo</b>
+<p class="small">1st = Aarav | 2nd = Pari | 3rd = Dada Ji | 4th = Gaon / Narrator</p>
 <input type="file" id="picsInput" accept="image/*" multiple>
 <div id="thumbBox"></div>
-<p class="small">Photo: <b id="picCount" style="color:#ffcc00">0</b></p>
+<p class="small">Photo: <b id="picCount" style="color:#ffcc00">0</b> / 4</p>
 
 <b>2. Video Size</b>
 <div style="display:flex;gap:8px">
@@ -37,38 +37,26 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 </div>
 
 <b>3. Kitne Minute ki Kahani?</b>
-<p style="text-align:center;font-size:22px;font-weight:bold;color:#ffcc00"><span id="minLabel">5</span> Minute</p>
-<input type="range" id="totalMin" min="1" max="10" value="5">
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#ffcc00"><span id="minLabel">3</span> Minute</p>
+<input type="range" id="totalMin" min="1" max="10" value="3">
 
-<b>4. Poori Kahani Yahan Likh Do</b>
-<textarea id="storyInput" rows="10" placeholder="Poori kahani yahan likho, AI khud bolega...
+<b>4. Kahani - Har line ke aage naam likho</b>
+<p class="small">Jaise: [Aarav] Main aa gaya &nbsp;|&nbsp; [Pari] Tum aa gaye?</p>
+<textarea id="storyInput" rows="12" placeholder="[Narrator] Ek chhote se gaon me Aarav rehta tha.
+[Aarav] Dada ji, main teacher banunga.
+[Dada Ji] Beta, mehnat karni padegi.
+[Pari] Aarav, tum bahut acche ho."></textarea>
 
-Jaise:
-Ek chhote se gaon me Aarav naam ka ladka rehta tha. Uska sapna tha ki wo ek din bada aadmi banega. Ek din gaon me mela laga. Wahan uski mulaqat Pari naam ki ladki se hui. Dono me dosti ho gayi. Dosti kab mohabbat ban gayi pata hi nahi chala. Lekin gaon walo ko ye pasand nahi tha. Phir bhi Aarav ne haar nahi maani. Aakhir me dono ne sabko mana liya aur hamesha ke liye ek ho gaye."></textarea>
-
-<b>5. AI ki Awaaz Select Karo</b>
-<select id="voiceLang">
-<option value="hi-IN">🧑‍🦰 Hindi Ladke ki Awaaz</option>
-<option value="hi-IN-female">👩 Hindi Ladki ki Awaaz</option>
-<option value="en-IN">Hinglish Awaaz</option>
-</select>
-<select id="voiceSpeed">
-<option value="0.9">🐢 Slow - Kahani jaisa</option>
-<option value="1" selected>▶️ Normal</option>
-<option value="1.1">🐇 Fast</option>
-</select>
-
-<button id="makeBtn">🎬 AI Voice ke Saath Kahani Banao</button>
+<button id="voiceTestBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">🔊 Pehle Voice Test Karo</button>
+<button id="makeBtn">🎬 Alag-Alag Voice me Kahani Banao</button>
 <div id="progressBar"><div id="progressFill"></div></div>
 <p id="status" class="small"></p>
-<p class="small" id="storyInfo"></p>
 </div>
 
 <div class="card" id="resultCard" style="display:none">
-<h3>🎥 Tumhari 3D Kahani Ready Hai!</h3>
+<h3>🎥 Tumhari Kahani Ready Hai!</h3>
 <video id="outVideo" controls playsinline></video>
-<a id="dlBtn" download="3d-kahani.webm"><button style="background:linear-gradient(90deg,#00c853,#00b0ff)">⬇️ Download Karo</button></a>
-<p class="small">AI ne khud bola hai, tumhe bolna nahi pada ✅</p>
+<a id="dlBtn" download="multi-voice-kahani.webm"><button style="background:linear-gradient(90deg,#00c853,#00b0ff)">⬇️ Download Karo</button></a>
 </div>
 <canvas id="myCanvas" style="display:none"></canvas>
 </div>
@@ -76,7 +64,7 @@ Ek chhote se gaon me Aarav naam ka ladka rehta tha. Uska sapna tha ki wo ek din 
 <script>
 const $ = id => document.getElementById(id);
 let aspect = "9:16";
-let photos = [];
+let photos = []; // 0=Aarav, 1=Pari, 2=Dada Ji, 3=Gaon
 
 $("btn916").onclick = () => { aspect = "9:16"; $("btn916").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn169").style.background = "#ffffff22"; };
 $("btn169").onclick = () => { aspect = "16:9"; $("btn169").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn916").style.background = "#ffffff22"; };
@@ -85,42 +73,86 @@ $("totalMin").oninput = () => { $("minLabel").textContent = $("totalMin").value;
 $("picsInput").onchange = () => {
   photos = [];
   $("thumbBox").innerHTML = "";
-  Array.from($("picsInput").files).forEach(f => {
+  const names = ["Aarav","Pari","Dada Ji","Gaon"];
+  Array.from($("picsInput").files).forEach((f,i) => {
     const r = new FileReader();
     r.onload = e => {
       const img = new Image();
       img.src = e.target.result;
-      photos.push(img);
-      const t = document.createElement("img");
-      t.src = e.target.result; t.className = "thumb";
-      $("thumbBox").append(t);
-      $("picCount").textContent = photos.length;
+      photos[i] = img;
+      const wrap = document.createElement("div");
+      wrap.style.display = "inline-block"; wrap.style.textAlign = "center";
+      wrap.innerHTML = `<img src="${e.target.result}" class="thumb"><div class="small">${names[i]||"Photo"}</div>`;
+      $("thumbBox").append(wrap);
+      $("picCount").textContent = photos.filter(Boolean).length;
     };
     r.readAsDataURL(f);
   });
 };
 
-// AI VOICE - Tumhe bolna nahi hai, AI khud bolega
-function aiSpeak(text){
+// HAR CHARACTER KI ALAG VOICE
+const VOICE_PROFILES = {
+  "narrator": { pitch: 0.75, rate: 0.88, photo: 3, label: "Narrator" },
+  "aarav":    { pitch: 1.0,  rate: 0.98, photo: 0, label: "Aarav" },
+  "pari":     { pitch: 1.45, rate: 1.0,  photo: 1, label: "Pari" },
+  "dada ji":  { pitch: 0.55, rate: 0.78, photo: 2, label: "Dada Ji" },
+  "dada":     { pitch: 0.55, rate: 0.78, photo: 2, label: "Dada Ji" }
+};
+
+function getProfile(speaker){
+  const key = (speaker || "narrator").toLowerCase().trim();
+  return VOICE_PROFILES[key] || VOICE_PROFILES["narrator"];
+}
+
+// Line ko todo: [Aarav] Main aa gaya  -> speaker=Aarav, text=Main aa gaya
+function parseLine(line){
+  const m = line.match(/^\[([^\]]+)\]\s*(.+)$/);
+  if(m) return { speaker: m[1].trim(), text: m[2].trim() };
+  // Agar naam nahi likha toh Narrator bolega
+  return { speaker: "Narrator", text: line.trim() };
+}
+
+function aiSpeak(speaker, text){
   if(!text) return;
   window.speechSynthesis.cancel();
+  const profile = getProfile(speaker);
   const u = new SpeechSynthesisUtterance(text);
-  let lang = $("voiceLang").value;
-  if(lang === "hi-IN-female") lang = "hi-IN";
-  u.lang = lang;
-  u.rate = parseFloat($("voiceSpeed").value);
-  u.pitch = $("voiceLang").value === "hi-IN-female" ? 1.3 : 0.9;
+  u.lang = "hi-IN";
+  u.pitch = profile.pitch;
+  u.rate = profile.rate;
   const voices = window.speechSynthesis.getVoices();
-  // Ladki ki awaaz ke liye female voice dhoondo, ladke ke liye male
   let v = null;
-  if($("voiceLang").value === "hi-IN-female"){
-    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("female")) || voices.find(x => x.lang.includes("hi"));
+  if(speaker.toLowerCase().includes("pari")){
+    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("female"))
+     || voices.find(x => x.name.toLowerCase().includes("female"))
+     || voices.find(x => x.lang.includes("hi"));
   } else {
-    v = voices.find(x => x.lang.includes("hi")) || voices.find(x => x.lang.includes("en"));
+    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("male"))
+     || voices.find(x => x.lang.includes("hi"));
   }
   if(v) u.voice = v;
   window.speechSynthesis.speak(u);
 }
+
+$("voiceTestBtn").onclick = () => {
+  const tests = [
+    ["Narrator", "Ek gaon me Aarav rehta tha."],
+    ["Aarav", "Dada ji, main teacher banunga."],
+    ["Pari", "Aarav, tum bahut acche ho."],
+    ["Dada Ji", "Beta, mehnat karni padegi."]
+  ];
+  let i = 0;
+  $("status").textContent = "🔊 Voice test chal raha hai, suno alag-alag awaaz...";
+  function next(){
+    if(i >= tests.length){ $("status").textContent = "✅ Sun liya bhai? Charo ki awaaz alag hai!"; return; }
+    const [sp, tx] = tests[i];
+    $("status").textContent = "🎤 " + sp + " bol raha hai: " + tx;
+    aiSpeak(sp, tx);
+    i++;
+    setTimeout(next, 3200);
+  }
+  next();
+};
 
 function drawWrappedText(ctx, text, cx, y, maxW, lineH){
   const words = text.split(" ");
@@ -131,31 +163,22 @@ function drawWrappedText(ctx, text, cx, y, maxW, lineH){
     else line = test;
   });
   if(line) lines.push(line);
-  const show = lines.slice(-2);
-  show.forEach((l,i) => ctx.fillText(l.trim(), cx, y + i*lineH));
+  lines.slice(-2).forEach((l,i) => ctx.fillText(l.trim(), cx, y + i*lineH));
 }
 
 $("makeBtn").onclick = () => {
   const story = $("storyInput").value.trim();
-  if(photos.length === 0){ alert("Pehle 3D wali photo daalo"); return; }
-  if(!story || story.length < 30){ alert("Poori kahani likho"); return; }
+  if(photos.filter(Boolean).length === 0){ alert("Pehle photo daalo - 1 Aarav, 2 Pari, 3 Dada Ji, 4 Gaon"); return; }
+  if(!story){ alert("Kahani likho, har line ke aage [Naam] likhna"); return; }
 
-  let sentences = story.split(/(?<=[.!?।\n])\s+/).map(s=>s.trim()).filter(s=>s.length>3);
-  let final = [];
-  sentences.forEach(s => {
-    if(s.length > 180){
-      const mid = s.lastIndexOf(" ", 180);
-      if(mid > 50){ final.push(s.slice(0,mid)); final.push(s.slice(mid)); }
-      else final.push(s);
-    } else final.push(s);
-  });
-  sentences = final;
+  // Har line = ek scene
+  let lines = story.split("\n").map(s=>s.trim()).filter(s=>s.length>3).map(parseLine);
+  if(lines.length === 0){ alert("Kahani me line nahi mili"); return; }
 
   const totalMin = parseInt($("totalMin").value);
   const totalDur = totalMin * 60;
-  const perScene = totalDur / sentences.length;
-  $("storyInfo").textContent = "AI ko " + sentences.length + " line mili | Har line ~" + Math.round(perScene) + " sec bolega | Total " + totalMin + " min";
-  $("status").textContent = "🤖 AI kahani bol raha hai... " + totalMin + " minute lagega, tab band mat karna...";
+  const perScene = totalDur / lines.length;
+  $("status").textContent = "🎬 " + lines.length + " line mili, har line alag voice me bolegi...";
 
   const W = aspect === "9:16" ? 720 : 1280;
   const H = aspect === "9:16" ? 1280 : 720;
@@ -165,7 +188,7 @@ $("makeBtn").onclick = () => {
 
   $("progressBar").style.display = "block";
   $("makeBtn").disabled = true;
-  $("makeBtn").textContent = "⏳ AI Bol Raha Hai...";
+  $("makeBtn").textContent = "⏳ Kahani Ban Rahi Hai...";
 
   const stream = canvas.captureStream(30);
   let chunks = [];
@@ -178,9 +201,9 @@ $("makeBtn").onclick = () => {
     $("resultCard").style.display = "block";
     $("outVideo").src = url;
     $("dlBtn").href = url;
-    $("status").textContent = "✅ Ho gaya bhai! AI ne poori kahani bol di!";
+    $("status").textContent = "✅ Ho gaya bhai! Ab har character alag voice me bola hai!";
     $("makeBtn").disabled = false;
-    $("makeBtn").textContent = "🎬 AI Voice ke Saath Kahani Banao";
+    $("makeBtn").textContent = "🎬 Alag-Alag Voice me Kahani Banao";
     $("progressBar").style.display = "none";
   };
   recorder.start();
@@ -189,22 +212,21 @@ $("makeBtn").onclick = () => {
 
   function draw(){
     const t = (Date.now() - startTime) / 1000;
-    const pTotal = Math.min(t / totalDur, 1);
-    $("progressFill").style.width = (pTotal*100) + "%";
-    let idx = Math.min(Math.floor(t / perScene), sentences.length - 1);
-    const line = sentences[idx];
+    $("progressFill").style.width = (Math.min(t/totalDur,1)*100) + "%";
+    let idx = Math.min(Math.floor(t / perScene), lines.length - 1);
+    const cur = lines[idx];
+    const profile = getProfile(cur.speaker);
     const sceneP = (t - idx*perScene) / perScene;
-    const photo = photos[idx % photos.length];
+    // Jo bol raha hai, usi ki photo dikhao
+    let photo = photos[profile.photo] || photos[idx % photos.length] || photos[0];
 
     if(idx !== lastIdx){
       lastIdx = idx;
-      aiSpeak(line);
-      $("status").textContent = "🤖 AI bol raha hai - Line " + (idx+1) + "/" + sentences.length + ": " + line.slice(0,45) + "...";
+      aiSpeak(cur.speaker, cur.text);
+      $("status").textContent = "🎤 " + cur.speaker + " bol raha hai: " + cur.text.slice(0,45) + "...";
     }
 
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0,0,W,H);
-    // 3D LOOK filter - photo ko zyada chamkila aur 3D jaisa banao
+    ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
     ctx.filter = "saturate(1.25) contrast(1.1) brightness(1.05)";
     let zoom = 1.1 + sceneP*0.3;
     if(photo && photo.complete && photo.naturalWidth > 0){
@@ -215,25 +237,19 @@ $("makeBtn").onclick = () => {
     }
     ctx.filter = "none";
 
-    // 3D shadow vignette
-    const vg = ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,H*0.9);
-    vg.addColorStop(0,"rgba(0,0,0,0)");
-    vg.addColorStop(1,"rgba(0,0,0,0.35)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0,0,W,H);
-
-    ctx.fillStyle = "rgba(0,0,0,0.55)";
-    ctx.fillRect(16,16,240,38);
+    // Upar - Kaun bol raha hai
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(16,16,300,44);
     ctx.fillStyle = "#ffcc00";
-    ctx.font = "bold 22px Arial";
+    ctx.font = "bold 26px Arial";
     ctx.textAlign = "left";
-    ctx.fillText("🎬 3D Kahani  " + (idx+1) + "/" + sentences.length, 26, 42);
+    ctx.fillText("🎤 " + cur.speaker, 28, 47);
 
     ctx.fillStyle = "#ffffffcc";
     ctx.font = "20px Arial";
     ctx.textAlign = "right";
     const left = Math.ceil(totalDur - t);
-    ctx.fillText(Math.floor(left/60) + ":" + String(left%60).padStart(2,"0") + " bacha", W-20, 40);
+    ctx.fillText(Math.floor(left/60) + ":" + String(left%60).padStart(2,"0"), W-20, 42);
 
     const grad = ctx.createLinearGradient(0,H-320,0,H);
     grad.addColorStop(0,"rgba(0,0,0,0)");
@@ -244,7 +260,7 @@ $("makeBtn").onclick = () => {
     ctx.font = "bold " + (aspect==="9:16"?40:38) + "px Arial";
     ctx.textAlign = "center";
     ctx.shadowColor = "#ff3f9f"; ctx.shadowBlur = 14;
-    drawWrappedText(ctx, line, W/2, H-130, W-80, 50);
+    drawWrappedText(ctx, cur.text, W/2, H-130, W-80, 50);
     ctx.shadowBlur = 0;
 
     if(t < totalDur){ requestAnimationFrame(draw); }
