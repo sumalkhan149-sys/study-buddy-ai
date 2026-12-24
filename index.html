@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Multi Voice Kahani Maker</title>
+<title>Clear Voice Kahani Maker - Google</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#0a0012;color:#fff;margin:0;padding:14px}
 .app{max-width:480px;margin:auto}
@@ -20,35 +20,37 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 </head>
 <body>
 <div class="app">
-<h1>🎭 Multi Voice Kahani</h1>
-<p class="small">Har character ki alag awaaz • Alag photo • FREE • Unlimited</p>
+<h1>🎤 Clear Voice Kahani</h1>
+<p class="small">Google Voice • Har Character Alag • Video Me Voice Bhi Ayegi</p>
 
 <div class="card">
-<b>1. Photo is order me daalo</b>
+<b>1. Google API Key daalo</b>
+<input id="apiKey" placeholder="AIza... tumhari Google API Key">
+<p class="small">Key yahi rahegi, kahi nahi jayegi. Google Cloud me Text-to-Speech API ON hona chahiye.</p>
+
+<b>2. Photo is order me daalo</b>
 <p class="small">1st = Aarav | 2nd = Pari | 3rd = Dada Ji | 4th = Gaon / Narrator</p>
 <input type="file" id="picsInput" accept="image/*" multiple>
 <div id="thumbBox"></div>
-<p class="small">Photo: <b id="picCount" style="color:#ffcc00">0</b> / 4</p>
 
-<b>2. Video Size</b>
+<b>3. Video Size</b>
 <div style="display:flex;gap:8px">
 <button type="button" id="btn916" style="background:linear-gradient(90deg,#00c853,#00b0ff)">📱 9:16 Shorts</button>
 <button type="button" id="btn169" style="background:#ffffff22">🖥️ 16:9 YouTube</button>
 </div>
 
-<b>3. Kitne Minute ki Kahani?</b>
+<b>4. Kitne Minute ki Kahani?</b>
 <p style="text-align:center;font-size:22px;font-weight:bold;color:#ffcc00"><span id="minLabel">3</span> Minute</p>
 <input type="range" id="totalMin" min="1" max="10" value="3">
 
-<b>4. Kahani - Har line ke aage naam likho</b>
-<p class="small">Jaise: [Aarav] Main aa gaya &nbsp;|&nbsp; [Pari] Tum aa gaye?</p>
+<b>5. Kahani - Har line ke aage naam</b>
 <textarea id="storyInput" rows="12" placeholder="[Narrator] Ek chhote se gaon me Aarav rehta tha.
 [Aarav] Dada ji, main teacher banunga.
 [Dada Ji] Beta, mehnat karni padegi.
 [Pari] Aarav, tum bahut acche ho."></textarea>
 
-<button id="voiceTestBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">🔊 Pehle Voice Test Karo</button>
-<button id="makeBtn">🎬 Alag-Alag Voice me Kahani Banao</button>
+<button id="voiceTestBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">🔊 Google Voice Test Karo</button>
+<button id="makeBtn">🎬 Clear Voice me Kahani Banao</button>
 <div id="progressBar"><div id="progressFill"></div></div>
 <p id="status" class="small"></p>
 </div>
@@ -56,7 +58,7 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 <div class="card" id="resultCard" style="display:none">
 <h3>🎥 Tumhari Kahani Ready Hai!</h3>
 <video id="outVideo" controls playsinline></video>
-<a id="dlBtn" download="multi-voice-kahani.webm"><button style="background:linear-gradient(90deg,#00c853,#00b0ff)">⬇️ Download Karo</button></a>
+<a id="dlBtn" download="clear-voice-kahani.webm"><button style="background:linear-gradient(90deg,#00c853,#00b0ff)">⬇️ Download Karo - Voice Ke Saath</button></a>
 </div>
 <canvas id="myCanvas" style="display:none"></canvas>
 </div>
@@ -64,94 +66,102 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 <script>
 const $ = id => document.getElementById(id);
 let aspect = "9:16";
-let photos = []; // 0=Aarav, 1=Pari, 2=Dada Ji, 3=Gaon
+let photos = [];
+let audioCtx = null;
+let audioDest = null;
 
 $("btn916").onclick = () => { aspect = "9:16"; $("btn916").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn169").style.background = "#ffffff22"; };
 $("btn169").onclick = () => { aspect = "16:9"; $("btn169").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn916").style.background = "#ffffff22"; };
 $("totalMin").oninput = () => { $("minLabel").textContent = $("totalMin").value; };
 
 $("picsInput").onchange = () => {
-  photos = [];
-  $("thumbBox").innerHTML = "";
+  photos = []; $("thumbBox").innerHTML = "";
   const names = ["Aarav","Pari","Dada Ji","Gaon"];
   Array.from($("picsInput").files).forEach((f,i) => {
     const r = new FileReader();
     r.onload = e => {
-      const img = new Image();
-      img.src = e.target.result;
+      const img = new Image(); img.src = e.target.result;
       photos[i] = img;
       const wrap = document.createElement("div");
       wrap.style.display = "inline-block"; wrap.style.textAlign = "center";
       wrap.innerHTML = `<img src="${e.target.result}" class="thumb"><div class="small">${names[i]||"Photo"}</div>`;
       $("thumbBox").append(wrap);
-      $("picCount").textContent = photos.filter(Boolean).length;
     };
     r.readAsDataURL(f);
   });
 };
 
-// HAR CHARACTER KI ALAG VOICE
-const VOICE_PROFILES = {
-  "narrator": { pitch: 0.75, rate: 0.88, photo: 3, label: "Narrator" },
-  "aarav":    { pitch: 1.0,  rate: 0.98, photo: 0, label: "Aarav" },
-  "pari":     { pitch: 1.45, rate: 1.0,  photo: 1, label: "Pari" },
-  "dada ji":  { pitch: 0.55, rate: 0.78, photo: 2, label: "Dada Ji" },
-  "dada":     { pitch: 0.55, rate: 0.78, photo: 2, label: "Dada Ji" }
+// GOOGLE KI CLEAR VOICE - Har character alag
+const VOICES = {
+  "narrator": { name: "hi-IN-Neural2-B", pitch: -4, rate: 0.88, photo: 3 },
+  "aarav":    { name: "hi-IN-Neural2-C", pitch: 0,  rate: 0.98, photo: 0 },
+  "pari":     { name: "hi-IN-Neural2-A", pitch: 2,  rate: 1.0,  photo: 1 },
+  "dada ji":  { name: "hi-IN-Neural2-B", pitch: -8, rate: 0.78, photo: 2 },
+  "dada":     { name: "hi-IN-Neural2-B", pitch: -8, rate: 0.78, photo: 2 }
 };
-
-function getProfile(speaker){
-  const key = (speaker || "narrator").toLowerCase().trim();
-  return VOICE_PROFILES[key] || VOICE_PROFILES["narrator"];
+function getVoice(speaker){
+  return VOICES[(speaker||"narrator").toLowerCase().trim()] || VOICES["narrator"];
 }
-
-// Line ko todo: [Aarav] Main aa gaya  -> speaker=Aarav, text=Main aa gaya
 function parseLine(line){
   const m = line.match(/^\[([^\]]+)\]\s*(.+)$/);
   if(m) return { speaker: m[1].trim(), text: m[2].trim() };
-  // Agar naam nahi likha toh Narrator bolega
   return { speaker: "Narrator", text: line.trim() };
 }
 
-function aiSpeak(speaker, text){
-  if(!text) return;
-  window.speechSynthesis.cancel();
-  const profile = getProfile(speaker);
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "hi-IN";
-  u.pitch = profile.pitch;
-  u.rate = profile.rate;
-  const voices = window.speechSynthesis.getVoices();
-  let v = null;
-  if(speaker.toLowerCase().includes("pari")){
-    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("female"))
-     || voices.find(x => x.name.toLowerCase().includes("female"))
-     || voices.find(x => x.lang.includes("hi"));
-  } else {
-    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("male"))
-     || voices.find(x => x.lang.includes("hi"));
+// Google se voice ka audio lao
+async function googleVoiceAudio(speaker, text){
+  const key = $("apiKey").value.trim();
+  if(!key) throw new Error("Pehle Google API Key daalo");
+  const v = getVoice(speaker);
+  const res = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + key, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: { text: text },
+      voice: { languageCode: "hi-IN", name: v.name },
+      audioConfig: { audioEncoding: "MP3", pitch: v.pitch, speakingRate: v.rate }
+    })
+  });
+  const data = await res.json();
+  if(!data.audioContent){
+    throw new Error("Google Voice fail: " + JSON.stringify(data).slice(0,200) + " | Google Cloud me Text-to-Speech API ON karo");
   }
-  if(v) u.voice = v;
-  window.speechSynthesis.speak(u);
+  // Base64 ko audio me badlo
+  const bin = atob(data.audioContent);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return await audioCtx.decodeAudioData(bytes.buffer.slice(0));
 }
 
-$("voiceTestBtn").onclick = () => {
-  const tests = [
-    ["Narrator", "Ek gaon me Aarav rehta tha."],
-    ["Aarav", "Dada ji, main teacher banunga."],
-    ["Pari", "Aarav, tum bahut acche ho."],
-    ["Dada Ji", "Beta, mehnat karni padegi."]
-  ];
-  let i = 0;
-  $("status").textContent = "🔊 Voice test chal raha hai, suno alag-alag awaaz...";
-  function next(){
-    if(i >= tests.length){ $("status").textContent = "✅ Sun liya bhai? Charo ki awaaz alag hai!"; return; }
-    const [sp, tx] = tests[i];
-    $("status").textContent = "🎤 " + sp + " bol raha hai: " + tx;
-    aiSpeak(sp, tx);
-    i++;
-    setTimeout(next, 3200);
-  }
-  next();
+async function playAudioBuffer(buffer, recordDest){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") await audioCtx.resume();
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(audioCtx.destination); // Speaker me sunai dega
+  if(recordDest) src.connect(recordDest); // Video me record hoga
+  src.start();
+  return src;
+}
+
+$("voiceTestBtn").onclick = async () => {
+  try{
+    $("status").textContent = "⏳ Google se clear voice aa rahi hai...";
+    const tests = [
+      ["Narrator","Ek chhote se gaon me Aarav rehta tha."],
+      ["Aarav","Dada ji, main teacher banunga."],
+      ["Pari","Aarav, tum bahut acche ho."],
+      ["Dada Ji","Beta, mehnat karni padegi."]
+    ];
+    for(const [sp,tx] of tests){
+      $("status").textContent = "🎤 " + sp + " bol raha hai: " + tx;
+      const buf = await googleVoiceAudio(sp, tx);
+      await playAudioBuffer(buf, null);
+      await new Promise(r => setTimeout(r, buf.duration*1000 + 400));
+    }
+    $("status").textContent = "✅ Sun liya bhai? Ab voice ekdum clear hai!";
+  }catch(e){ alert(e.message); $("status").textContent = "❌ " + e.message; }
 };
 
 function drawWrappedText(ctx, text, cx, y, maxW, lineH){
@@ -166,44 +176,56 @@ function drawWrappedText(ctx, text, cx, y, maxW, lineH){
   lines.slice(-2).forEach((l,i) => ctx.fillText(l.trim(), cx, y + i*lineH));
 }
 
-$("makeBtn").onclick = () => {
+$("makeBtn").onclick = async () => {
   const story = $("storyInput").value.trim();
-  if(photos.filter(Boolean).length === 0){ alert("Pehle photo daalo - 1 Aarav, 2 Pari, 3 Dada Ji, 4 Gaon"); return; }
-  if(!story){ alert("Kahani likho, har line ke aage [Naam] likhna"); return; }
+  if(!$("apiKey").value.trim()){ alert("Pehle Google API Key daalo, bina key ke clear voice nahi ayegi"); return; }
+  if(photos.filter(Boolean).length === 0){ alert("Pehle photo daalo"); return; }
+  if(!story){ alert("Kahani likho"); return; }
 
-  // Har line = ek scene
   let lines = story.split("\n").map(s=>s.trim()).filter(s=>s.length>3).map(parseLine);
-  if(lines.length === 0){ alert("Kahani me line nahi mili"); return; }
-
   const totalMin = parseInt($("totalMin").value);
   const totalDur = totalMin * 60;
   const perScene = totalDur / lines.length;
-  $("status").textContent = "🎬 " + lines.length + " line mili, har line alag voice me bolegi...";
 
+  $("makeBtn").disabled = true;
+  $("progressBar").style.display = "block";
+
+  // Pehle saari line ki Google voice bana lo, taaki video me atak na jaye
+  let audioBuffers = [];
+  try{
+    for(let i=0;i<lines.length;i++){
+      $("status").textContent = "🎤 Google voice ban rahi hai... Line " + (i+1) + "/" + lines.length + " - " + lines[i].speaker;
+      $("progressFill").style.width = ((i/lines.length)*50) + "%";
+      audioBuffers[i] = await googleVoiceAudio(lines[i].speaker, lines[i].text);
+    }
+  }catch(e){ alert(e.message); $("makeBtn").disabled = false; return; }
+
+  $("status").textContent = "🎬 Ab video ban rahi hai, voice video ke andar jayegi...";
   const W = aspect === "9:16" ? 720 : 1280;
   const H = aspect === "9:16" ? 1280 : 720;
   const canvas = $("myCanvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  $("progressBar").style.display = "block";
-  $("makeBtn").disabled = true;
-  $("makeBtn").textContent = "⏳ Kahani Ban Rahi Hai...";
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  audioDest = audioCtx.createMediaStreamDestination();
+  const canvasStream = canvas.captureStream(30);
+  const combined = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...audioDest.stream.getAudioTracks()
+  ]);
 
-  const stream = canvas.captureStream(30);
   let chunks = [];
-  const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+  const recorder = new MediaRecorder(combined, { mimeType: "video/webm;codecs=vp9,opus" });
   recorder.ondataavailable = e => { if(e.data.size>0) chunks.push(e.data); };
   recorder.onstop = () => {
-    window.speechSynthesis.cancel();
     const blob = new Blob(chunks, { type: "video/webm" });
     const url = URL.createObjectURL(blob);
     $("resultCard").style.display = "block";
     $("outVideo").src = url;
     $("dlBtn").href = url;
-    $("status").textContent = "✅ Ho gaya bhai! Ab har character alag voice me bola hai!";
+    $("status").textContent = "✅ Ho gaya bhai! Clear voice video ke andar hai!";
     $("makeBtn").disabled = false;
-    $("makeBtn").textContent = "🎬 Alag-Alag Voice me Kahani Banao";
     $("progressBar").style.display = "none";
   };
   recorder.start();
@@ -212,18 +234,17 @@ $("makeBtn").onclick = () => {
 
   function draw(){
     const t = (Date.now() - startTime) / 1000;
-    $("progressFill").style.width = (Math.min(t/totalDur,1)*100) + "%";
+    $("progressFill").style.width = (50 + Math.min(t/totalDur,1)*50) + "%";
     let idx = Math.min(Math.floor(t / perScene), lines.length - 1);
     const cur = lines[idx];
-    const profile = getProfile(cur.speaker);
+    const profile = getVoice(cur.speaker);
     const sceneP = (t - idx*perScene) / perScene;
-    // Jo bol raha hai, usi ki photo dikhao
     let photo = photos[profile.photo] || photos[idx % photos.length] || photos[0];
 
     if(idx !== lastIdx){
       lastIdx = idx;
-      aiSpeak(cur.speaker, cur.text);
-      $("status").textContent = "🎤 " + cur.speaker + " bol raha hai: " + cur.text.slice(0,45) + "...";
+      if(audioBuffers[idx]) playAudioBuffer(audioBuffers[idx], audioDest);
+      $("status").textContent = "🎤 " + cur.speaker + ": " + cur.text.slice(0,45) + "...";
     }
 
     ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
@@ -232,39 +253,23 @@ $("makeBtn").onclick = () => {
     if(photo && photo.complete && photo.naturalWidth > 0){
       const iw = photo.width, ih = photo.height;
       const scale = Math.max(W/iw, H/ih) * zoom;
-      const dw = iw*scale, dh = ih*scale;
-      ctx.drawImage(photo, (W-dw)/2, (H-dh)/2, dw, dh);
+      ctx.drawImage(photo, (W-iw*scale)/2, (H-ih*scale)/2, iw*scale, ih*scale);
     }
     ctx.filter = "none";
-
-    // Upar - Kaun bol raha hai
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(16,16,300,44);
-    ctx.fillStyle = "#ffcc00";
-    ctx.font = "bold 26px Arial";
-    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(16,16,300,44);
+    ctx.fillStyle = "#ffcc00"; ctx.font = "bold 26px Arial"; ctx.textAlign = "left";
     ctx.fillText("🎤 " + cur.speaker, 28, 47);
-
-    ctx.fillStyle = "#ffffffcc";
-    ctx.font = "20px Arial";
-    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffffcc"; ctx.font = "20px Arial"; ctx.textAlign = "right";
     const left = Math.ceil(totalDur - t);
     ctx.fillText(Math.floor(left/60) + ":" + String(left%60).padStart(2,"0"), W-20, 42);
-
     const grad = ctx.createLinearGradient(0,H-320,0,H);
-    grad.addColorStop(0,"rgba(0,0,0,0)");
-    grad.addColorStop(1,"rgba(0,0,0,0.92)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0,H-320,W,320);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold " + (aspect==="9:16"?40:38) + "px Arial";
-    ctx.textAlign = "center";
+    grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,0.92)");
+    ctx.fillStyle = grad; ctx.fillRect(0,H-320,W,320);
+    ctx.fillStyle = "#fff"; ctx.font = "bold " + (aspect==="9:16"?40:38) + "px Arial"; ctx.textAlign = "center";
     ctx.shadowColor = "#ff3f9f"; ctx.shadowBlur = 14;
     drawWrappedText(ctx, cur.text, W/2, H-130, W-80, 50);
     ctx.shadowBlur = 0;
-
-    if(t < totalDur){ requestAnimationFrame(draw); }
-    else { recorder.stop(); }
+    if(t < totalDur){ requestAnimationFrame(draw); } else { recorder.stop(); }
   }
   draw();
 };
