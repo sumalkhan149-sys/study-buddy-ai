@@ -1,875 +1,257 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
-  <link rel="manifest" href="/manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Study Buddy</title>
-
+<title>3D Kahani Maker - AI Voice</title>
 <style>
-*{box-sizing:border-box}
-
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f4f7ff;
-color:#172033;
-}
-
-header{
-background:#172033;
-color:white;
-text-align:center;
-padding:25px 15px;
-}
-
-header h1{
-margin:0;
-font-size:30px;
-}
-
-header p{
-margin-bottom:0;
-}
-
-.container{
-max-width:700px;
-margin:auto;
-padding:20px;
-}
-
-.box{
-background:white;
-padding:20px;
-margin-bottom:20px;
-border-radius:16px;
-box-shadow:0 4px 15px rgba(0,0,0,.08);
-}
-
-h2{margin-top:0}
-
-input,textarea,select{
-width:100%;
-padding:13px;
-border:1px solid #ccd2df;
-border-radius:10px;
-font-size:16px;
-margin:8px 0;
-}
-
-textarea{resize:vertical}
-
-button{
-border:none;
-padding:12px 18px;
-border-radius:10px;
-font-size:15px;
-cursor:pointer;
-margin:5px;
-background:#172033;
-color:white;
-}
-
-button:hover{opacity:.85}
-
-.green{background:#16834b}
-.red{background:#d93636}
-.blue{background:#3157d5}
-
-.timer{
-text-align:center;
-font-size:48px;
-font-weight:bold;
-margin:25px 0;
-}
-
-.center{text-align:center}
-
-.target{
-text-align:center;
-font-size:20px;
-margin-top:15px;
-}
-
-.progressBox{
-background:#e8ecf7;
-height:18px;
-border-radius:20px;
-overflow:hidden;
-margin:15px 0;
-}
-
-.progressBar{
-height:100%;
-width:0%;
-background:#3157d5;
-transition:.3s;
-}
-
-.subjectRow{
-display:flex;
-justify-content:space-between;
-padding:12px;
-margin:8px 0;
-background:#f1f3f8;
-border-radius:10px;
-}
-
-.note{
-background:#f1f3f8;
-padding:15px;
-margin-top:12px;
-border-radius:12px;
-}
-
-.note h3{margin-top:0}
-
-.aiResult{
-background:#eef2ff;
-padding:15px;
-border-radius:12px;
-margin-top:15px;
-line-height:1.6;
-}
-
-.loading{
-text-align:center;
-padding:20px;
-font-weight:bold;
-}
-
-.aiError{
-background:#ffecec;
-color:#a00000;
-padding:15px;
-border-radius:12px;
-margin-top:15px;
-}
+*{box-sizing:border-box}body{font-family:Arial;background:#0a0012;color:#fff;margin:0;padding:14px}
+.app{max-width:480px;margin:auto}
+h1{text-align:center;background:linear-gradient(90deg,#ff3f9f,#ffcc00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:26px}
+.card{background:#ffffff12;border:1px solid #ffffff25;border-radius:20px;padding:14px;margin:10px 0}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#00000055;color:#fff;margin:6px 0}
+button{width:100%;padding:13px;border:0;border-radius:30px;background:linear-gradient(90deg,#ff3f9f,#a52cff);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
+.small{font-size:12px;color:#cdb9cb;text-align:center}
+img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:12px;border:2px solid #ff3f9f;display:inline-block;margin:4px}
+#progressBar{height:12px;background:#ffffff22;border-radius:10px;overflow:hidden;margin-top:8px;display:none}
+#progressFill{height:100%;width:0%;background:linear-gradient(90deg,#ff3f9f,#ffcc00)}
 </style>
 </head>
-
 <body>
+<div class="app">
+<h1>🎬 3D Kahani Maker</h1>
+<p class="small">3D Look • AI Khud Bolega • FREE • Unlimited</p>
 
-<header>
-<h1>📚 Study Buddy</h1>
-<p>My Personal Study Manager</p>
-</header>
+<div class="card">
+<b>1. 3D Style ki Photo daalo</b>
+<p class="small">Gaon, Ladka, Ladki - 3D cartoon wali photo sabse acchi lagegi</p>
+<input type="file" id="picsInput" accept="image/*" multiple>
+<div id="thumbBox"></div>
+<p class="small">Photo: <b id="picCount" style="color:#ffcc00">0</b></p>
 
-<div class="container">
-
-<!-- TARGET -->
-<div class="box">
-<h2>🎯 Today's Target</h2>
-
-<input
-id="targetHours"
-type="number"
-min="0.5"
-step="0.5"
-placeholder="Kitne hours padhna hai?"
->
-
-<div class="center">
-<button onclick="setTarget()">🎯 Set Target</button>
+<b>2. Video Size</b>
+<div style="display:flex;gap:8px">
+<button type="button" id="btn916" style="background:linear-gradient(90deg,#00c853,#00b0ff)">📱 9:16 Shorts</button>
+<button type="button" id="btn169" style="background:#ffffff22">🖥️ 16:9 YouTube</button>
 </div>
 
-<div id="targetText" class="target">
-Target set nahi hai
-</div>
-</div>
+<b>3. Kitne Minute ki Kahani?</b>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#ffcc00"><span id="minLabel">5</span> Minute</p>
+<input type="range" id="totalMin" min="1" max="10" value="5">
 
+<b>4. Poori Kahani Yahan Likh Do</b>
+<textarea id="storyInput" rows="10" placeholder="Poori kahani yahan likho, AI khud bolega...
 
-<!-- TIMER -->
-<div class="box">
+Jaise:
+Ek chhote se gaon me Aarav naam ka ladka rehta tha. Uska sapna tha ki wo ek din bada aadmi banega. Ek din gaon me mela laga. Wahan uski mulaqat Pari naam ki ladki se hui. Dono me dosti ho gayi. Dosti kab mohabbat ban gayi pata hi nahi chala. Lekin gaon walo ko ye pasand nahi tha. Phir bhi Aarav ne haar nahi maani. Aakhir me dono ne sabko mana liya aur hamesha ke liye ek ho gaye."></textarea>
 
-<h2>⏱️ Study Timer</h2>
-
-<label>Kis subject ki padhai kar rahe ho?</label>
-
-<select id="subject">
-<option value="Physics">Physics</option>
-<option value="Chemistry">Chemistry</option>
-<option value="Mathematics">Mathematics</option>
-<option value="Hindi">Hindi</option>
-<option value="English">English</option>
+<b>5. AI ki Awaaz Select Karo</b>
+<select id="voiceLang">
+<option value="hi-IN">🧑‍🦰 Hindi Ladke ki Awaaz</option>
+<option value="hi-IN-female">👩 Hindi Ladki ki Awaaz</option>
+<option value="en-IN">Hinglish Awaaz</option>
+</select>
+<select id="voiceSpeed">
+<option value="0.9">🐢 Slow - Kahani jaisa</option>
+<option value="1" selected>▶️ Normal</option>
+<option value="1.1">🐇 Fast</option>
 </select>
 
-<div id="timer" class="timer">
-00:00:00
+<button id="makeBtn">🎬 AI Voice ke Saath Kahani Banao</button>
+<div id="progressBar"><div id="progressFill"></div></div>
+<p id="status" class="small"></p>
+<p class="small" id="storyInfo"></p>
 </div>
 
-<div class="center">
-
-<button class="green" onclick="startTimer()">
-▶ Start
-</button>
-
-<button onclick="pauseTimer()">
-⏸ Pause
-</button>
-
-<button class="red" onclick="stopTimer()">
-⏹ Stop
-</button>
-
+<div class="card" id="resultCard" style="display:none">
+<h3>🎥 Tumhari 3D Kahani Ready Hai!</h3>
+<video id="outVideo" controls playsinline></video>
+<a id="dlBtn" download="3d-kahani.webm"><button style="background:linear-gradient(90deg,#00c853,#00b0ff)">⬇️ Download Karo</button></a>
+<p class="small">AI ne khud bola hai, tumhe bolna nahi pada ✅</p>
 </div>
-
-<p class="center">
-Current session:
-<b>
-<span id="sessionTime">0</span> minutes
-</b>
-</p>
-
+<canvas id="myCanvas" style="display:none"></canvas>
 </div>
-
-
-<!-- DAILY REPORT -->
-<div class="box">
-
-<h2>📊 Daily Report</h2>
-
-<p>
-🎯 Target:
-<b><span id="reportTarget">0</span> hours</b>
-</p>
-
-<p>
-⏱️ Total Study:
-<b><span id="reportStudy">0</span> minutes</b>
-</p>
-
-<p>
-📌 Remaining:
-<b><span id="remaining">0</span> minutes</b>
-</p>
-
-<p>
-📈 Progress:
-<b><span id="progress">0</span>%</b>
-</p>
-
-<div class="progressBox">
-<div id="progressBar" class="progressBar"></div>
-</div>
-
-<h3>📚 Subject-wise Study</h3>
-
-<div class="subjectRow">
-<span>⚡ Physics</span>
-<b><span id="PhysicsTime">0</span> min</b>
-</div>
-
-<div class="subjectRow">
-<span>🧪 Chemistry</span>
-<b><span id="ChemistryTime">0</span> min</b>
-</div>
-
-<div class="subjectRow">
-<span>📐 Mathematics</span>
-<b><span id="MathematicsTime">0</span> min</b>
-</div>
-
-<div class="subjectRow">
-<span>📖 Hindi</span>
-<b><span id="HindiTime">0</span> min</b>
-</div>
-
-<div class="subjectRow">
-<span>📕 English</span>
-<b><span id="EnglishTime">0</span> min</b>
-</div>
-
-</div>
-
-
-<!-- NOTES -->
-<div class="box">
-
-<h2>📝 Quick Notes</h2>
-
-<input
-id="noteTitle"
-type="text"
-placeholder="Note ka title"
->
-
-<textarea
-id="noteText"
-rows="5"
-placeholder="Apna short note yahan likho..."
-></textarea>
-
-<div class="center">
-
-<button onclick="saveNote()">
-💾 Save Note
-</button>
-
-</div>
-
-<div id="notesList"></div>
-
-</div>
-
-
-<!-- REAL AI HELPER -->
-<div class="box">
-
-<h2>🤖 AI Study Helper</h2>
-
-<p>
-Topic likho aur AI tumhe concept, formulas,
-example, Board points aur JEE points samjhayega.
-</p>
-
-<select id="aiSubject">
-
-<option value="Physics">Physics</option>
-<option value="Chemistry">Chemistry</option>
-<option value="Mathematics">Mathematics</option>
-<option value="Hindi">Hindi</option>
-<option value="English">English</option>
-
-</select>
-
-<input
-id="aiTopic"
-type="text"
-placeholder="Example: Current Electricity"
->
-
-<div class="center">
-
-<button
-class="blue"
-onclick="aiHelper()">
-🤖 Explain Topic
-</button>
-
-<button
-class="green"
-onclick="speakAI()">
-🔊 Suno
-</button>
-
-<button
-class="red"
-onclick="stopAI()">
-⏹ Stop
-</button>
-
-</div>
-
-<div id="aiResult" class="aiResult">
-AI Helper ready hai 🚀
-</div>
-
-</div>
-
-</div>
-
 
 <script>
-
-/* ==================================================
-TARGET
-================================================== */
-
-function setTarget(){
-
-let hours=Number(
-document.getElementById("targetHours").value
-);
-
-if(hours<=0){
-alert("Pehle target hours enter karo.");
-return;
-}
-
-localStorage.setItem("studyTarget",hours);
-
-updateReport();
-}
-
-
-/* ==================================================
-TIMER
-================================================== */
-
-let seconds=0;
-let timerInterval=null;
-let running=false;
-
-function startTimer(){
-
-if(running)return;
-
-running=true;
-
-timerInterval=setInterval(function(){
-
-seconds++;
-
-updateTimer();
-
-},1000);
-
-}
-
-function pauseTimer(){
-
-running=false;
-
-clearInterval(timerInterval);
-
-timerInterval=null;
-
-}
-
-function stopTimer(){
-
-pauseTimer();
-
-if(seconds>0){
-
-let subject=document.getElementById("subject").value;
-
-let oldTotal=
-Number(localStorage.getItem("totalStudy"))||0;
-
-let oldSubject=
-Number(localStorage.getItem("subject_"+subject))||0;
-
-localStorage.setItem(
-"totalStudy",
-oldTotal+seconds
-);
-
-localStorage.setItem(
-"subject_"+subject,
-oldSubject+seconds
-);
-
-}
-
-seconds=0;
-
-updateTimer();
-
-updateReport();
-
-}
-
-function updateTimer(){
-
-let hours=Math.floor(seconds/3600);
-
-let minutes=Math.floor(
-(seconds%3600)/60
-);
-
-let secs=seconds%60;
-
-document.getElementById("timer").innerText=
-String(hours).padStart(2,"0")
-+":"
-+String(minutes).padStart(2,"0")
-+":"
-+String(secs).padStart(2,"0");
-
-document.getElementById("sessionTime").innerText=
-Math.floor(seconds/60);
-
-}
-
-
-/* ==================================================
-DAILY REPORT
-================================================== */
-
-function updateReport(){
-
-let target=
-Number(localStorage.getItem("studyTarget"))||0;
-
-let totalSeconds=
-Number(localStorage.getItem("totalStudy"))||0;
-
-let totalMinutes=
-Math.floor(totalSeconds/60);
-
-let targetMinutes=target*60;
-
-let remaining=
-Math.max(targetMinutes-totalMinutes,0);
-
-let percentage=0;
-
-if(targetMinutes>0){
-
-percentage=Math.min(
-Math.round(
-(totalMinutes/targetMinutes)*100
-),
-100
-);
-
-}
-
-document.getElementById("targetText").innerText=
-target>0
-?"Aaj ka target: "+target+" hours 🎯"
-:"Target set nahi hai";
-
-document.getElementById("reportTarget").innerText=target;
-
-document.getElementById("reportStudy").innerText=totalMinutes;
-
-document.getElementById("remaining").innerText=remaining;
-
-document.getElementById("progress").innerText=percentage;
-
-document.getElementById("progressBar").style.width=
-percentage+"%";
-
-let subjects=[
-"Physics",
-"Chemistry",
-"Mathematics",
-"Hindi",
-"English"
-];
-
-subjects.forEach(function(subject){
-
-let time=
-Number(
-localStorage.getItem("subject_"+subject)
-)||0;
-
-document.getElementById(
-subject+"Time"
-).innerText=
-Math.floor(time/60);
-
-});
-
-}
-
-
-/* ==================================================
-NOTES
-================================================== */
-
-function saveNote(){
-
-let title=
-document.getElementById("noteTitle").value.trim();
-
-let text=
-document.getElementById("noteText").value.trim();
-
-if(!title||!text){
-
-alert("Title aur note dono likho.");
-
-return;
-
-}
-
-let notes=JSON.parse(
-localStorage.getItem("studyNotes")
-||"[]"
-);
-
-notes.push({
-title:title,
-text:text
-});
-
-localStorage.setItem(
-"studyNotes",
-JSON.stringify(notes)
-);
-
-document.getElementById("noteTitle").value="";
-
-document.getElementById("noteText").value="";
-
-showNotes();
-
-}
-
-function showNotes(){
-
-let notes=JSON.parse(
-localStorage.getItem("studyNotes")
-||"[]"
-);
-
-let list=
-document.getElementById("notesList");
-
-list.innerHTML="";
-
-notes.forEach(function(note,index){
-
-list.innerHTML+=`
-
-<div class="note">
-
-<h3>📝 ${escapeHTML(note.title)}</h3>
-
-<p>${escapeHTML(note.text)}</p>
-
-<button
-class="green"
-onclick="speakNote(${index})">
-🔊 Suno
-</button>
-
-<button
-class="red"
-onclick="deleteNote(${index})">
-🗑️ Delete
-</button>
-
-</div>
-
-`;
-
-});
-
-}
-
-function deleteNote(index){
-
-let notes=JSON.parse(
-localStorage.getItem("studyNotes")
-||"[]"
-);
-
-notes.splice(index,1);
-
-localStorage.setItem(
-"studyNotes",
-JSON.stringify(notes)
-);
-
-showNotes();
-
-}
-
-function speakNote(index){
-
-let notes=JSON.parse(
-localStorage.getItem("studyNotes")
-||"[]"
-);
-
-let text=
-notes[index].title
-+". "
-+
-notes[index].text;
-
-let speech=
-new SpeechSynthesisUtterance(text);
-
-speech.lang="hi-IN";
-
-speech.rate=0.9;
-
-speechSynthesis.cancel();
-
-speechSynthesis.speak(speech);
-
-}
-
-function escapeHTML(text){
-
-let div=document.createElement("div");
-
-div.textContent=text;
-
-return div.innerHTML;
-
-}
-
-
-/* ==================================================
-REAL AI HELPER
-================================================== */
-
-let lastAIText="";
-
-async function aiHelper(){
-
-let topic=
-document.getElementById("aiTopic").value.trim();
-
-let subject=
-document.getElementById("aiSubject").value;
-
-let result=
-document.getElementById("aiResult");
-
-if(!topic){
-
-alert("Pehle topic likho.");
-
-return;
-
-}
-
-result.innerHTML=`
-<div class="loading">
-🤖 AI soch raha hai...<br>
-Thoda wait karo.
-</div>
-`;
-
-try{
-
-let response=await fetch("/api/chat",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-
-subject:subject,
-
-topic:topic
-
-})
-
-});
-
-let data=await response.json();
-
-if(!response.ok){
-
-throw new Error(
-data.error||"AI request failed"
-);
-
-}
-
-lastAIText=data.answer||"AI ne answer nahi diya.";
-
-result.innerHTML=
-formatAIText(lastAIText);
-
-}
-
-catch(error){
-
-result.innerHTML=`
-
-<div class="aiError">
-
-❌ AI Helper connect nahi ho paya.
-
-<br><br>
-
-<b>Error:</b>
-${escapeHTML(error.message)}
-
-<br><br>
-
-Vercel mein OPENAI_API_KEY
-Environment Variable check karo.
-
-</div>
-
-`;
-
-}
-
-}
-
-
-/* ==================================================
-AI TEXT FORMAT
-================================================== */
-
-function formatAIText(text){
-
-let safe=escapeHTML(text);
-
-safe=safe.replace(
-/\*\*(.*?)\*\*/g,
-"<strong>$1</strong>"
-);
-
-safe=safe.replace(
-/\n/g,
-"<br>"
-);
-
-return safe;
-
-}
-
-
-/* ==================================================
-AI VOICE
-================================================== */
-
-function speakAI(){
-
-if(!lastAIText){
-
-alert("Pehle AI se topic explain karwao.");
-
-return;
-
-}
-
-let speech=
-new SpeechSynthesisUtterance(
-lastAIText
-);
-
-speech.lang="hi-IN";
-
-speech.rate=0.9;
-
-speechSynthesis.cancel();
-
-speechSynthesis.speak(speech);
-
-}
-
-function stopAI(){
-
-speechSynthesis.cancel();
-
-}
-
-
-/* ==================================================
-LOAD DATA
-================================================== */
-
-updateReport();
-
-showNotes();
-
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .then(() => console.log("Service Worker registered"))
-      .catch(err => console.log("Service Worker error:", err));
+const $ = id => document.getElementById(id);
+let aspect = "9:16";
+let photos = [];
+
+$("btn916").onclick = () => { aspect = "9:16"; $("btn916").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn169").style.background = "#ffffff22"; };
+$("btn169").onclick = () => { aspect = "16:9"; $("btn169").style.background = "linear-gradient(90deg,#00c853,#00b0ff)"; $("btn916").style.background = "#ffffff22"; };
+$("totalMin").oninput = () => { $("minLabel").textContent = $("totalMin").value; };
+
+$("picsInput").onchange = () => {
+  photos = [];
+  $("thumbBox").innerHTML = "";
+  Array.from($("picsInput").files).forEach(f => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.src = e.target.result;
+      photos.push(img);
+      const t = document.createElement("img");
+      t.src = e.target.result; t.className = "thumb";
+      $("thumbBox").append(t);
+      $("picCount").textContent = photos.length;
+    };
+    r.readAsDataURL(f);
   });
+};
+
+// AI VOICE - Tumhe bolna nahi hai, AI khud bolega
+function aiSpeak(text){
+  if(!text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  let lang = $("voiceLang").value;
+  if(lang === "hi-IN-female") lang = "hi-IN";
+  u.lang = lang;
+  u.rate = parseFloat($("voiceSpeed").value);
+  u.pitch = $("voiceLang").value === "hi-IN-female" ? 1.3 : 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  // Ladki ki awaaz ke liye female voice dhoondo, ladke ke liye male
+  let v = null;
+  if($("voiceLang").value === "hi-IN-female"){
+    v = voices.find(x => x.lang.includes("hi") && x.name.toLowerCase().includes("female")) || voices.find(x => x.lang.includes("hi"));
+  } else {
+    v = voices.find(x => x.lang.includes("hi")) || voices.find(x => x.lang.includes("en"));
+  }
+  if(v) u.voice = v;
+  window.speechSynthesis.speak(u);
 }
+
+function drawWrappedText(ctx, text, cx, y, maxW, lineH){
+  const words = text.split(" ");
+  let line = "", lines = [];
+  words.forEach(w => {
+    const test = line + w + " ";
+    if(ctx.measureText(test).width > maxW && line !== ""){ lines.push(line); line = w + " "; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  const show = lines.slice(-2);
+  show.forEach((l,i) => ctx.fillText(l.trim(), cx, y + i*lineH));
+}
+
+$("makeBtn").onclick = () => {
+  const story = $("storyInput").value.trim();
+  if(photos.length === 0){ alert("Pehle 3D wali photo daalo"); return; }
+  if(!story || story.length < 30){ alert("Poori kahani likho"); return; }
+
+  let sentences = story.split(/(?<=[.!?।\n])\s+/).map(s=>s.trim()).filter(s=>s.length>3);
+  let final = [];
+  sentences.forEach(s => {
+    if(s.length > 180){
+      const mid = s.lastIndexOf(" ", 180);
+      if(mid > 50){ final.push(s.slice(0,mid)); final.push(s.slice(mid)); }
+      else final.push(s);
+    } else final.push(s);
+  });
+  sentences = final;
+
+  const totalMin = parseInt($("totalMin").value);
+  const totalDur = totalMin * 60;
+  const perScene = totalDur / sentences.length;
+  $("storyInfo").textContent = "AI ko " + sentences.length + " line mili | Har line ~" + Math.round(perScene) + " sec bolega | Total " + totalMin + " min";
+  $("status").textContent = "🤖 AI kahani bol raha hai... " + totalMin + " minute lagega, tab band mat karna...";
+
+  const W = aspect === "9:16" ? 720 : 1280;
+  const H = aspect === "9:16" ? 1280 : 720;
+  const canvas = $("myCanvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  $("progressBar").style.display = "block";
+  $("makeBtn").disabled = true;
+  $("makeBtn").textContent = "⏳ AI Bol Raha Hai...";
+
+  const stream = canvas.captureStream(30);
+  let chunks = [];
+  const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+  recorder.ondataavailable = e => { if(e.data.size>0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    window.speechSynthesis.cancel();
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    $("resultCard").style.display = "block";
+    $("outVideo").src = url;
+    $("dlBtn").href = url;
+    $("status").textContent = "✅ Ho gaya bhai! AI ne poori kahani bol di!";
+    $("makeBtn").disabled = false;
+    $("makeBtn").textContent = "🎬 AI Voice ke Saath Kahani Banao";
+    $("progressBar").style.display = "none";
+  };
+  recorder.start();
+  const startTime = Date.now();
+  let lastIdx = -1;
+
+  function draw(){
+    const t = (Date.now() - startTime) / 1000;
+    const pTotal = Math.min(t / totalDur, 1);
+    $("progressFill").style.width = (pTotal*100) + "%";
+    let idx = Math.min(Math.floor(t / perScene), sentences.length - 1);
+    const line = sentences[idx];
+    const sceneP = (t - idx*perScene) / perScene;
+    const photo = photos[idx % photos.length];
+
+    if(idx !== lastIdx){
+      lastIdx = idx;
+      aiSpeak(line);
+      $("status").textContent = "🤖 AI bol raha hai - Line " + (idx+1) + "/" + sentences.length + ": " + line.slice(0,45) + "...";
+    }
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0,0,W,H);
+    // 3D LOOK filter - photo ko zyada chamkila aur 3D jaisa banao
+    ctx.filter = "saturate(1.25) contrast(1.1) brightness(1.05)";
+    let zoom = 1.1 + sceneP*0.3;
+    if(photo && photo.complete && photo.naturalWidth > 0){
+      const iw = photo.width, ih = photo.height;
+      const scale = Math.max(W/iw, H/ih) * zoom;
+      const dw = iw*scale, dh = ih*scale;
+      ctx.drawImage(photo, (W-dw)/2, (H-dh)/2, dw, dh);
+    }
+    ctx.filter = "none";
+
+    // 3D shadow vignette
+    const vg = ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,H*0.9);
+    vg.addColorStop(0,"rgba(0,0,0,0)");
+    vg.addColorStop(1,"rgba(0,0,0,0.35)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0,0,W,H);
+
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(16,16,240,38);
+    ctx.fillStyle = "#ffcc00";
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("🎬 3D Kahani  " + (idx+1) + "/" + sentences.length, 26, 42);
+
+    ctx.fillStyle = "#ffffffcc";
+    ctx.font = "20px Arial";
+    ctx.textAlign = "right";
+    const left = Math.ceil(totalDur - t);
+    ctx.fillText(Math.floor(left/60) + ":" + String(left%60).padStart(2,"0") + " bacha", W-20, 40);
+
+    const grad = ctx.createLinearGradient(0,H-320,0,H);
+    grad.addColorStop(0,"rgba(0,0,0,0)");
+    grad.addColorStop(1,"rgba(0,0,0,0.92)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,H-320,W,320);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold " + (aspect==="9:16"?40:38) + "px Arial";
+    ctx.textAlign = "center";
+    ctx.shadowColor = "#ff3f9f"; ctx.shadowBlur = 14;
+    drawWrappedText(ctx, line, W/2, H-130, W-80, 50);
+    ctx.shadowBlur = 0;
+
+    if(t < totalDur){ requestAnimationFrame(draw); }
+    else { recorder.stop(); }
+  }
+  draw();
+};
 </script>
 </body>
 </html>
