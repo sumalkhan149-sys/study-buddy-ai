@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gemini Voice Kahani</title>
+<title>Gemini NEW Key Kahani</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#0a0012;color:#fff;margin:0;padding:14px}
 .app{max-width:480px;margin:auto}
@@ -20,39 +20,32 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 </head>
 <body>
 <div class="app">
-<h1>🎤 Gemini Voice Kahani</h1>
-<p class="small">Gemini Key se chalega • Clear Voice • Video me Voice bhi</p>
-
+<h1>🎤 Gemini NEW Key Kahani</h1>
+<p class="small">AQ. wali nayi key se chalega • Clear Voice</p>
 <div class="card">
-<b>1. Gemini API Key yahan daalo</b>
-<input id="apiKey" placeholder="AIza... AI Studio wali key">
-<p class="small">aistudio.google.com > Get a Gemini API Key se milegi</p>
-
-<b>2. Ek line likho, Gemini poori kahani likh dega</b>
-<input id="topicInput" placeholder="Jaise: Gaon ke ladke ladki ki love story">
+<b>1. Gemini API Key yahan daalo - AQ. wali</b>
+<input id="apiKey" placeholder="AQ.Ab8... tumhari nayi key">
+<p class="small">Poori key daalna, last ke 2 letter bhi, nahi toh not valid bolega</p>
+<b>2. Topic likho</b>
+<input id="topicInput" placeholder="Gaon ke ladke ladki ki love story">
 <button id="storyBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">✨ Gemini se Kahani Likhao</button>
-
 <b>3. Photo is order me daalo</b>
 <p class="small">1st = Aarav | 2nd = Pari | 3rd = Dada Ji | 4th = Gaon</p>
 <input type="file" id="picsInput" accept="image/*" multiple>
 <div id="thumbBox"></div>
-
 <b>4. Kitne Minute?</b>
 <p style="text-align:center;font-size:22px;font-weight:bold;color:#ffcc00"><span id="minLabel">3</span> Minute</p>
 <input type="range" id="totalMin" min="1" max="10" value="3">
-
-<b>5. Kahani - Edit kar sakte ho</b>
+<b>5. Kahani</b>
 <textarea id="storyInput" rows="12" placeholder="[Narrator] Ek gaon me Aarav rehta tha.
 [Aarav] Dada ji, main teacher banunga.
 [Pari] Aarav, tum acche ho.
 [Dada Ji] Beta, mehnat karo."></textarea>
-
-<button id="voiceTestBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">🔊 Gemini Voice Test Karo</button>
-<button id="makeBtn">🎬 Clear Voice me Video Banao</button>
+<button id="voiceTestBtn" style="background:linear-gradient(90deg,#00c853,#00b0ff)">🔊 Voice Test Karo</button>
+<button id="makeBtn">🎬 Video Banao</button>
 <div id="progressBar"><div id="progressFill"></div></div>
 <p id="status" class="small"></p>
 </div>
-
 <div class="card" id="resultCard" style="display:none">
 <h3>🎥 Kahani Ready Hai!</h3>
 <video id="outVideo" controls playsinline></video>
@@ -60,79 +53,60 @@ img,video,canvas{width:100%;border-radius:16px;margin-top:8px}
 </div>
 <canvas id="myCanvas" style="display:none"></canvas>
 </div>
-
 <script>
 const $ = id => document.getElementById(id);
 let photos = [];
-let audioCtx = null;
-let audioDest = null;
+let audioCtx = null, audioDest = null;
 $("totalMin").oninput = () => { $("minLabel").textContent = $("totalMin").value; };
-
 $("picsInput").onchange = () => {
   photos = []; $("thumbBox").innerHTML = "";
   const names = ["Aarav","Pari","Dada Ji","Gaon"];
   Array.from($("picsInput").files).forEach((f,i) => {
     const r = new FileReader();
     r.onload = e => {
-      const img = new Image(); img.src = e.target.result;
-      photos[i] = img;
+      const img = new Image(); img.src = e.target.result; photos[i] = img;
       const wrap = document.createElement("div");
       wrap.style.display = "inline-block"; wrap.style.textAlign = "center";
       wrap.innerHTML = `<img src="${e.target.result}" class="thumb"><div class="small">${names[i]||"Photo"}</div>`;
       $("thumbBox").append(wrap);
-    };
-    r.readAsDataURL(f);
+    }; r.readAsDataURL(f);
   });
 };
-
-// Gemini ki alag-alag voice - Har character alag
-const VOICES = {
-  "narrator": { voice: "Charon", photo: 3 },
-  "aarav":    { voice: "Puck", photo: 0 },
-  "pari":     { voice: "Kore", photo: 1 },
-  "dada ji":  { voice: "Fenrir", photo: 2 },
-  "dada":     { voice: "Fenrir", photo: 2 }
-};
+const VOICES = { "narrator": { voice: "Charon", photo: 3 }, "aarav": { voice: "Puck", photo: 0 }, "pari": { voice: "Kore", photo: 1 }, "dada ji": { voice: "Fenrir", photo: 2 }, "dada": { voice: "Fenrir", photo: 2 } };
 function getVoice(s){ return VOICES[(s||"narrator").toLowerCase().trim()] || VOICES["narrator"]; }
 function parseLine(line){
   const m = line.match(/^\[([^\]]+)\]\s*(.+)$/);
   if(m) return { speaker: m[1].trim(), text: m[2].trim() };
   return { speaker: "Narrator", text: line.trim() };
 }
-
-// Gemini se kahani likhao
+// NAYI KEY ko header me bhejna hai, isliye ye function alag hai
+function geminiFetch(url, body){
+  const key = $("apiKey").value.trim();
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify(body)
+  });
+}
 $("storyBtn").onclick = async () => {
   const topic = $("topicInput").value.trim();
   const key = $("apiKey").value.trim();
-  if(!key){ alert("Pehle Gemini API Key daalo"); return; }
-  if(!topic){ alert("Pehle topic likho, jaise: love story"); return; }
+  if(!key){ alert("Pehle AQ. wali poori key daalo"); return; }
+  if(!topic){ alert("Pehle topic likho"); return; }
   $("status").textContent = "✨ Gemini kahani likh raha hai...";
   try{
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + key, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text:
-        "Hindi me 3 minute ki gaon ki kahani likho. Topic: " + topic + ". Har line ke aage is tarah naam likho: [Narrator], [Aarav], [Pari], [Dada Ji]. Total 30-35 chhoti line likho. Sirf kahani likho, koi extra baat mat likho."
-      }]}]})
-    });
+    const res = await geminiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", { contents: [{ parts: [{ text: "Hindi me 3 minute ki gaon ki kahani likho. Topic: " + topic + ". Har line ke aage [Narrator], [Aarav], [Pari], [Dada Ji] likho. Total 30-35 chhoti line. Sirf kahani likho." }]}] });
     const data = await res.json();
     if(data.error) throw new Error(data.error.message);
-    const txt = data.candidates[0].content.parts[0].text;
-    $("storyInput").value = txt;
-    $("status").textContent = "✅ Kahani aa gayi! Ab neeche se video banao.";
-  }catch(e){ alert("Gemini Error: " + e.message); $("status").textContent = "❌ " + e.message; }
+    $("storyInput").value = data.candidates[0].content.parts[0].text;
+    $("status").textContent = "✅ Kahani aa gayi!";
+  }catch(e){ alert("Error: " + e.message); $("status").textContent = "❌ " + e.message; }
 };
-
-// Gemini TTS se clear voice banao - PCM audio ko samjho
 async function geminiVoice(speaker, text){
-  const key = $("apiKey").value.trim();
-  if(!key) throw new Error("Pehle Gemini API Key daalo");
   const v = getVoice(speaker);
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + key, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: "Hindi me bolo: " + text }]}],
-      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v.voice } } } }
-    })
+  const res = await geminiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", {
+    contents: [{ parts: [{ text: "Hindi me bolo: " + text }]}],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v.voice } } } }
   });
   const data = await res.json();
   if(data.error) throw new Error(data.error.message);
@@ -141,7 +115,6 @@ async function geminiVoice(speaker, text){
   const bytes = new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
   if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-  // PCM 24000 Hz ko AudioBuffer me badlo
   const pcm = new Int16Array(bytes.buffer);
   const buffer = audioCtx.createBuffer(1, pcm.length, 24000);
   const ch = buffer.getChannelData(0);
@@ -151,16 +124,12 @@ async function geminiVoice(speaker, text){
 async function playBuffer(buf, dest){
   if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state === "suspended") await audioCtx.resume();
-  const src = audioCtx.createBufferSource();
-  src.buffer = buf;
-  src.connect(audioCtx.destination);
-  if(dest) src.connect(dest);
-  src.start();
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  src.connect(audioCtx.destination); if(dest) src.connect(dest); src.start();
 }
-
 $("voiceTestBtn").onclick = async () => {
   try{
-    $("status").textContent = "⏳ Gemini se clear voice aa rahi hai...";
+    $("status").textContent = "⏳ Gemini se voice aa rahi hai...";
     const tests = [["Narrator","Ek gaon me Aarav rehta tha."],["Aarav","Dada ji, main teacher banunga."],["Pari","Aarav, tum bahut acche ho."],["Dada Ji","Beta, mehnat karni padegi."]];
     for(const [sp,tx] of tests){
       $("status").textContent = "🎤 " + sp + " bol raha hai...";
@@ -168,41 +137,33 @@ $("voiceTestBtn").onclick = async () => {
       await playBuffer(buf, null);
       await new Promise(r => setTimeout(r, buf.duration*1000 + 400));
     }
-    $("status").textContent = "✅ Sun liya? Ab voice ekdum clear hai!";
+    $("status").textContent = "✅ Sun liya? Ab voice clear hai!";
   }catch(e){ alert(e.message); $("status").textContent = "❌ " + e.message; }
 };
-
 function drawWrapped(ctx, text, cx, y, maxW, lineH){
   const words = text.split(" ");
   let line = "", lines = [];
-  words.forEach(w => {
-    const test = line + w + " ";
-    if(ctx.measureText(test).width > maxW && line !== ""){ lines.push(line); line = w + " "; }
-    else line = test;
-  });
+  words.forEach(w => { const test = line + w + " "; if(ctx.measureText(test).width > maxW && line !== ""){ lines.push(line); line = w + " "; } else line = test; });
   if(line) lines.push(line);
   lines.slice(-2).forEach((l,i) => ctx.fillText(l.trim(), cx, y + i*lineH));
 }
-
 $("makeBtn").onclick = async () => {
   const story = $("storyInput").value.trim();
-  if(!$("apiKey").value.trim()){ alert("Pehle Gemini API Key daalo"); return; }
+  if(!$("apiKey").value.trim()){ alert("Pehle AQ. wali poori key daalo"); return; }
   if(photos.filter(Boolean).length === 0){ alert("Pehle photo daalo"); return; }
-  if(!story){ alert("Kahani likho ya Gemini se likhao"); return; }
+  if(!story){ alert("Kahani likho"); return; }
   let lines = story.split("\n").map(s=>s.trim()).filter(s=>s.length>3).map(parseLine);
   const totalDur = parseInt($("totalMin").value) * 60;
   const perScene = totalDur / lines.length;
-  $("makeBtn").disabled = true;
-  $("progressBar").style.display = "block";
+  $("makeBtn").disabled = true; $("progressBar").style.display = "block";
   let buffers = [];
   try{
     for(let i=0;i<lines.length;i++){
-      $("status").textContent = "🎤 Gemini voice ban rahi hai... " + (i+1) + "/" + lines.length;
+      $("status").textContent = "🎤 Voice ban rahi hai... " + (i+1) + "/" + lines.length;
       $("progressFill").style.width = ((i/lines.length)*50) + "%";
       buffers[i] = await geminiVoice(lines[i].speaker, lines[i].text);
     }
   }catch(e){ alert(e.message); $("makeBtn").disabled = false; return; }
-  $("status").textContent = "🎬 Video ban rahi hai...";
   const W = 720, H = 1280;
   const canvas = $("myCanvas"); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -215,21 +176,17 @@ $("makeBtn").onclick = async () => {
   rec.ondataavailable = e => { if(e.data.size>0) chunks.push(e.data); };
   rec.onstop = () => {
     const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-    $("resultCard").style.display = "block";
-    $("outVideo").src = url; $("dlBtn").href = url;
+    $("resultCard").style.display = "block"; $("outVideo").src = url; $("dlBtn").href = url;
     $("status").textContent = "✅ Ho gaya! Clear voice video ke andar hai!";
     $("makeBtn").disabled = false; $("progressBar").style.display = "none";
   };
   rec.start();
-  const start = Date.now();
-  let last = -1;
+  const start = Date.now(); let last = -1;
   function draw(){
     const t = (Date.now() - start) / 1000;
     $("progressFill").style.width = (50 + Math.min(t/totalDur,1)*50) + "%";
     let idx = Math.min(Math.floor(t / perScene), lines.length - 1);
-    const cur = lines[idx];
-    const prof = getVoice(cur.speaker);
-    const sp = (t - idx*perScene) / perScene;
+    const cur = lines[idx]; const prof = getVoice(cur.speaker); const sp = (t - idx*perScene) / perScene;
     let photo = photos[prof.photo] || photos[0];
     if(idx !== last){ last = idx; if(buffers[idx]) playBuffer(buffers[idx], audioDest); $("status").textContent = "🎤 " + cur.speaker + ": " + cur.text.slice(0,40); }
     ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
